@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Calculator</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      font-family: "Poppins", sans-serif;
+      padding: 30px;
+      color: white;
+    }
+
+    .calculator {
+      background: #1c1c1c;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      width: 350px;
+      margin-right: 20px;
+    }
+
+    .display {
+      background: #000;
+      color: #0f0;
+      font-size: 2rem;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: right;
+      margin-bottom: 15px;
+      overflow-x: auto;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      padding: 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+    }
+
+    .operator { background: #ff9500; color: white; }
+    .number { background: #333; color: white; }
+    .clear { background: #ff3b30; color: white; }
+    .equal { background: #34c759; color: white; grid-column: span 2; }
+    .memory { background: #5856d6; color: white; }
+
+    /* History Panel */
+    .history {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 15px;
+      border-radius: 15px;
+      width: 250px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .history h3 {
+      margin: 0 0 10px 0;
+      font-size: 1.2rem;
+      text-align: center;
+      border-bottom: 1px solid #666;
+      padding-bottom: 5px;
+    }
+
+    .history-item {
+      background: #222;
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div id="display" class="display">0</div>
+    <div class="buttons">
+      <button class="clear">C</button>
+      <button class="operator">/</button>
+      <button class="operator">*</button>
+      <button class="operator">-</button>
+
+      <button class="number">7</button>
+      <button class="number">8</button>
+      <button class="number">9</button>
+      <button class="operator">+</button>
+
+      <button class="number">4</button>
+      <button class="number">5</button>
+      <button class="number">6</button>
+      <button class="operator">%</button>
+
+      <button class="number">1</button>
+      <button class="number">2</button>
+      <button class="number">3</button>
+      <button class="equal">=</button>
+
+      <button class="number" style="grid-column: span 2;">0</button>
+      <button class="number">.</button>
+
+      <!-- Memory Buttons -->
+      <button class="memory">M+</button>
+      <button class="memory">M-</button>
+      <button class="memory">MR</button>
+      <button class="memory">MC</button>
+    </div>
+  </div>
+
+  <!-- History Section -->
+  <div class="history">
+    <h3>History</h3>
+    <div id="historyList"></div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const buttons = document.querySelectorAll("button");
+    const historyList = document.getElementById("historyList");
+    let currentInput = "0";
+    let memory = 0;
+
+    function updateDisplay() {
+      display.textContent = currentInput;
+    }
+
+    function addToHistory(expression, result) {
+      const div = document.createElement("div");
+      div.className = "history-item";
+      div.textContent = `${expression} = ${result}`;
+      historyList.prepend(div);
+    }
+
+    function handleInput(value) {
+      if (value === "C") {
+        currentInput = "0";
+      } else if (value === "=") {
+        try {
+          const result = eval(currentInput).toString();
+          addToHistory(currentInput, result);
+          currentInput = result;
+        } catch {
+          currentInput = "Error";
+        }
+      } else if (["M+", "M-", "MR", "MC"].includes(value)) {
+        handleMemory(value);
+      } else {
+        if (currentInput === "0" && value !== ".") {
+          currentInput = value;
+        } else {
+          currentInput += value;
+        }
+      }
+      updateDisplay();
+    }
+
+    function handleMemory(action) {
+      if (action === "M+") {
+        try { memory += eval(currentInput) || 0; } catch {}
+      } else if (action === "M-") {
+        try { memory -= eval(currentInput) || 0; } catch {}
+      } else if (action === "MR") {
+        currentInput = memory.toString();
+      } else if (action === "MC") {
+        memory = 0;
+      }
+    }
+
+    buttons.forEach(button => {
+      button.addEventListener("click", () => {
+        handleInput(button.textContent);
+      });
+    });
+
+    // Keyboard support
+    document.addEventListener("keydown", (event) => {
+      const key = event.key;
+
+      if ((/[0-9]/.test(key)) || ["+", "-", "*", "/", "%", "."].includes(key)) {
+        handleInput(key);
+      } else if (key === "Enter") {
+        handleInput("=");
+      } else if (key === "Backspace") {
+        currentInput = currentInput.slice(0, -1) || "0";
+        updateDisplay();
+      } else if (key.toLowerCase() === "c") {
+        handleInput("C");
+      }
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
